@@ -1,0 +1,1897 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ôn tập & Thực hành OOP Python - PTIT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      code,
+      pre,
+      .code-font {
+        font-family: "Fira Code", monospace;
+      }
+      .tab-active {
+        border-bottom: 3px solid #2563eb;
+        color: #2563eb;
+        font-weight: 600;
+      }
+
+      /* Khung code đồng bộ tuyệt đối giữa lớp màu và textarea */
+      .editor-box {
+        position: relative;
+        background: #090d16;
+        height: 320px;
+        overflow: hidden;
+      }
+      .code-surface {
+        margin: 0;
+        padding: 16px;
+        font-family: "Fira Code", monospace;
+        font-size: 13.5px;
+        line-height: 22px; /* Fix cứng line-height theo px để không bao giờ lệch dòng */
+        letter-spacing: 0px;
+        tab-size: 4;
+        -moz-tab-size: 4;
+        white-space: pre;
+        word-wrap: normal;
+        overflow-wrap: normal;
+        font-variant-ligatures: none;
+      }
+      #code-highlight {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        color: #e2e8f0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 1;
+      }
+      #code-editor {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 2;
+        background: transparent;
+        color: transparent;
+        caret-color: #38bdf8;
+        border: none;
+        outline: none;
+        resize: none;
+        overflow: auto;
+        box-sizing: border-box;
+      }
+      #code-editor::selection {
+        background: rgba(56, 189, 248, 0.3);
+        color: transparent;
+      }
+
+      /* Bảng màu cú pháp Python */
+      .tok-kw {
+        color: #f472b6;
+        font-weight: 500;
+      } /* class, def, return, if, else, for, in, pass, from, import */
+      .tok-dec {
+        color: #fbbf24;
+        font-weight: 500;
+      } /* @staticmethod, @abstractmethod */
+      .tok-str {
+        color: #4ade80;
+      } /* Chuỗi "..." '...' */
+      .tok-num {
+        color: #c084fc;
+      } /* Số nguyên, số thực */
+      .tok-cmt {
+        color: #64748b;
+        font-style: italic;
+      } /* # ghi chú */
+      .tok-cls {
+        color: #38bdf8;
+        font-weight: 500;
+      } /* Tên lớp viết hoa */
+      .tok-fn {
+        color: #60a5fa;
+      } /* Tên hàm / phương thức sau def */
+      .tok-self {
+        color: #fb923c;
+        font-style: italic;
+      } /* self */
+      .tok-bi {
+        color: #22d3ee;
+      } /* print, len, super, round, range */
+
+      /* Khối code lý thuyết & chữa bài có màu */
+      .colored-code-block {
+        background: #090d16;
+        color: #e2e8f0;
+        padding: 14px 16px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        line-height: 20px;
+        overflow-x: auto;
+        border: 1px solid #1e293b;
+        white-space: pre;
+        font-variant-ligatures: none;
+      }
+
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f172a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #475569;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <!-- HEADER -->
+    <header
+      class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-white flex items-center justify-center font-bold text-lg shadow"
+          >
+            PY
+          </div>
+          <div>
+            <h1 class="font-bold text-lg text-slate-900 leading-tight">
+              Python OOP Studio
+            </h1>
+            <p class="text-xs text-slate-500">
+              Ôn tập lý thuyết • Code màu sắc • Tự sửa code thông minh
+            </p>
+          </div>
+        </div>
+
+        <nav class="flex gap-6 h-full">
+          <button
+            id="nav-theory"
+            onclick="switchMainTab('theory')"
+            class="tab-active h-full px-2 flex items-center gap-2 text-sm transition"
+          >
+            <span>📚</span> Lý thuyết trọng tâm
+          </button>
+          <button
+            id="nav-practice"
+            onclick="switchMainTab('practice')"
+            class="h-full px-2 flex items-center gap-2 text-sm text-slate-600 hover:text-blue-600 transition"
+          >
+            <span>💻</span> Phòng luyện code & Chấm bài
+            <span
+              id="progress-badge"
+              class="bg-blue-100 text-blue-700 text-xs font-semibold px-2 py-0.5 rounded-full"
+              >0/8</span
+            >
+          </button>
+        </nav>
+
+        <div
+          id="pyodide-status"
+          class="flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200"
+        >
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+          <span>Đang tải Python Engine...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <!-- ==================== TAB 1: LÝ THUYẾT ==================== -->
+      <section id="section-theory" class="space-y-6">
+        <div
+          class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-6 text-white shadow-md"
+        >
+          <h2 class="text-2xl font-bold mb-2">
+            Hệ thống hóa Lập trình hướng đối tượng (OOP)
+          </h2>
+          <p class="text-blue-100 text-sm max-w-3xl">
+            Tổng hợp toàn bộ kiến thức từ Class, Object, Thuộc tính lớp/đối
+            tượng, Phương thức tĩnh đến 4 tính chất cốt lõi: Kế thừa, Đa hình,
+            Đóng gói và Trừu tượng.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-3 space-y-2">
+            <div
+              class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm sticky top-24"
+            >
+              <h3
+                class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3"
+              >
+                Chủ đề ôn tập
+              </h3>
+              <ul class="space-y-1 text-sm">
+                <li>
+                  <a
+                    href="#t-class"
+                    class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-medium"
+                    >1. Class, Object & __init__</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="#t-attr"
+                    class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-medium"
+                    >2. Thuộc tính lớp & @staticmethod</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="#t-inherit"
+                    class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-medium"
+                    >3. Tính Kế thừa & super()</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="#t-poly"
+                    class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-medium"
+                    >4. Tính Đa hình (Polymorphism)</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="#t-encap"
+                    class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-medium"
+                    >5. Tính Đóng gói (Encapsulation)</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="#t-abstract"
+                    class="block px-3 py-2 rounded-lg hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-medium"
+                    >6. Tính Trừu tượng (Abstraction)</a
+                  >
+                </li>
+              </ul>
+              <div class="mt-5 pt-4 border-t border-slate-100">
+                <button
+                  onclick="switchMainTab('practice')"
+                  class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow transition"
+                >
+                  Vào làm bài tập ngay →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-9 space-y-6">
+            <div
+              id="t-class"
+              class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm scroll-mt-24"
+            >
+              <div class="flex items-center gap-2 mb-3">
+                <span
+                  class="px-2.5 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded"
+                  >Phần 1</span
+                >
+                <h3 class="text-lg font-bold text-slate-900">
+                  Lớp (Class), Đối tượng (Object) và Hàm khởi tạo __init__
+                </h3>
+              </div>
+              <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                <strong>Class</strong> là khuôn mẫu (bản thiết kế), còn
+                <strong>Object</strong> là thực thể cụ thể được tạo ra từ khuôn
+                mẫu đó. Mỗi đối tượng gồm 2 thành phần:
+                <strong>Thuộc tính</strong> (dữ liệu, đặc điểm) và
+                <strong>Phương thức</strong> (hành động).
+              </p>
+              <div class="grid md:grid-cols-2 gap-4 mb-4 text-sm">
+                <div
+                  class="bg-slate-50 p-3.5 rounded-lg border border-slate-200"
+                >
+                  <span class="font-semibold text-slate-800 block mb-1"
+                    >🔹 __init__(self, ...)</span
+                  >
+                  <p class="text-slate-600 text-xs">
+                    Phương thức khởi tạo (constructor), tự động chạy ngay khi
+                    tạo đối tượng mới để gán giá trị ban đầu.
+                  </p>
+                </div>
+                <div
+                  class="bg-slate-50 p-3.5 rounded-lg border border-slate-200"
+                >
+                  <span class="font-semibold text-slate-800 block mb-1"
+                    >🔹 Tham số self</span
+                  >
+                  <p class="text-slate-600 text-xs">
+                    Đại diện cho chính thể hiện (instance) đang gọi phương thức,
+                    giúp phân biệt dữ liệu của từng đối tượng.
+                  </p>
+                </div>
+              </div>
+              <pre
+                class="colored-code-block"
+                data-py-code='class Person:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def greet(self):
+        print(f"Xin chào, tôi là {self.name}, {self.age} tuổi")
+
+p1 = Person("An", 25)
+p1.greet()'
+              ></pre>
+            </div>
+
+            <div
+              id="t-attr"
+              class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm scroll-mt-24"
+            >
+              <div class="flex items-center gap-2 mb-3">
+                <span
+                  class="px-2.5 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold rounded"
+                  >Phần 2</span
+                >
+                <h3 class="text-lg font-bold text-slate-900">
+                  Thuộc tính lớp (Class Attribute) & Phương thức tĩnh
+                  (@staticmethod)
+                </h3>
+              </div>
+              <div class="overflow-x-auto mb-4">
+                <table
+                  class="w-full text-sm text-left border border-slate-200 rounded-lg overflow-hidden"
+                >
+                  <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+                    <tr>
+                      <th class="px-4 py-2.5">Khái niệm</th>
+                      <th class="px-4 py-2.5">Vị trí khai báo</th>
+                      <th class="px-4 py-2.5">Phạm vi & Cách dùng</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 text-xs">
+                    <tr>
+                      <td class="px-4 py-2.5 font-semibold">Thuộc tính lớp</td>
+                      <td class="px-4 py-2.5">
+                        Trực tiếp trong <code>class</code>, ngoài
+                        <code>__init__</code>
+                      </td>
+                      <td class="px-4 py-2.5">
+                        Dùng chung cho <strong>mọi object</strong> thuộc lớp đó.
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-2.5 font-semibold">
+                        Thuộc tính đối tượng
+                      </td>
+                      <td class="px-4 py-2.5">
+                        Trong <code>__init__</code> gắn với <code>self</code>
+                      </td>
+                      <td class="px-4 py-2.5">
+                        Dữ liệu độc lập, riêng biệt cho từng object.
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="px-4 py-2.5 font-semibold">@staticmethod</td>
+                      <td class="px-4 py-2.5">
+                        Gắn decorator <code>@staticmethod</code>
+                      </td>
+                      <td class="px-4 py-2.5">
+                        Không cần <code>self</code>, không phụ thuộc object, gọi
+                        qua <code>TenLop.ten_ham()</code>.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <pre
+                class="colored-code-block"
+                data-py-code='class Student:
+    school = "PTIT"
+
+    def __init__(self, name):
+        self.name = name
+
+    @staticmethod
+    def add(a, b):
+        return a + b
+
+print(Student.school)
+print(Student.add(3, 5))'
+              ></pre>
+            </div>
+
+            <div
+              id="t-inherit"
+              class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm scroll-mt-24"
+            >
+              <div class="flex items-center gap-2 mb-3">
+                <span
+                  class="px-2.5 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded"
+                  >Phần 3</span
+                >
+                <h3 class="text-lg font-bold text-slate-900">
+                  Tính Kế thừa (Inheritance) & Hàm super()
+                </h3>
+              </div>
+              <p class="text-sm text-slate-600 mb-3 leading-relaxed">
+                Cho phép lớp con tái sử dụng lại thuộc tính và phương thức của
+                lớp cha, đồng thời mở rộng hoặc ghi đè (override) hành vi mới.
+                Hàm <code>super()</code> dùng để gọi trực tiếp phương thức từ
+                lớp cha.
+              </p>
+              <pre
+                class="colored-code-block"
+                data-py-code='class Animal:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        return "Âm thanh động vật"
+
+class Dog(Animal):
+    def __init__(self, name, breed):
+        super().__init__(name)
+        self.breed = breed
+
+    def speak(self):
+        return f"{super().speak()} -&gt; Gâu gâu!"
+
+d = Dog("Mực", "Phú Quốc")
+print(d.speak())'
+              ></pre>
+            </div>
+
+            <div
+              id="t-poly"
+              class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm scroll-mt-24"
+            >
+              <div class="flex items-center gap-2 mb-3">
+                <span
+                  class="px-2.5 py-1 bg-purple-100 text-purple-700 text-xs font-bold rounded"
+                  >Phần 4</span
+                >
+                <h3 class="text-lg font-bold text-slate-900">
+                  Tính Đa hình (Polymorphism)
+                </h3>
+              </div>
+              <p class="text-sm text-slate-600 mb-3 leading-relaxed">
+                Cùng một tên phương thức nhưng khi gọi trên các đối tượng thuộc
+                các lớp khác nhau sẽ cho ra hành vi và kết quả khác nhau.
+              </p>
+              <pre
+                class="colored-code-block"
+                data-py-code='class Cat:
+    def speak(self): return "Meo meo"
+
+class Dog:
+    def speak(self): return "Gâu gâu"
+
+for animal in [Cat(), Dog()]:
+    print(animal.speak())'
+              ></pre>
+            </div>
+
+            <div
+              id="t-encap"
+              class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm scroll-mt-24"
+            >
+              <div class="flex items-center gap-2 mb-3">
+                <span
+                  class="px-2.5 py-1 bg-amber-100 text-amber-700 text-xs font-bold rounded"
+                  >Phần 5</span
+                >
+                <h3 class="text-lg font-bold text-slate-900">
+                  Tính Đóng gói (Encapsulation)
+                </h3>
+              </div>
+              <p class="text-sm text-slate-600 mb-3 leading-relaxed">
+                Che giấu dữ liệu nội bộ và kiểm soát quyền truy cập thông qua
+                quy ước đặt tên và các phương thức
+                <strong>Getter / Setter</strong>:
+              </p>
+              <ul
+                class="text-xs text-slate-600 space-y-1.5 mb-4 list-disc pl-5"
+              >
+                <li><code>public</code>: Truy cập tự do từ mọi nơi.</li>
+                <li>
+                  <code>_protected</code>: Quy ước chỉ dùng nội bộ lớp và lớp
+                  con.
+                </li>
+                <li>
+                  <code>__private</code>: Python thực hiện
+                  <em>Name Mangling</em>, không thể truy cập trực tiếp từ bên
+                  ngoài bằng <code>obj.__attr</code>.
+                </li>
+              </ul>
+              <pre
+                class="colored-code-block"
+                data-py-code="class Account:
+    def __init__(self, balance):
+        self.__balance = balance
+
+    def get_balance(self):
+        return self.__balance
+
+    def set_balance(self, amount):
+        if amount &gt;= 0:
+            self.__balance = amount
+
+acc = Account(1000)
+print(acc.get_balance())"
+              ></pre>
+            </div>
+
+            <div
+              id="t-abstract"
+              class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm scroll-mt-24"
+            >
+              <div class="flex items-center gap-2 mb-3">
+                <span
+                  class="px-2.5 py-1 bg-rose-100 text-rose-700 text-xs font-bold rounded"
+                  >Phần 6</span
+                >
+                <h3 class="text-lg font-bold text-slate-900">
+                  Tính Trừu tượng (Abstraction)
+                </h3>
+              </div>
+              <p class="text-sm text-slate-600 mb-3 leading-relaxed">
+                Sử dụng module chuẩn <code>abc</code> (<code>ABC</code> và
+                <code>@abstractmethod</code>) để tạo ra bản thiết kế khung.
+                <strong
+                  >Không thể khởi tạo đối tượng trực tiếp từ lớp trừu
+                  tượng</strong
+                >, và mọi lớp con kế thừa bắt buộc phải cài đặt đầy đủ các
+                phương thức trừu tượng.
+              </p>
+              <pre
+                class="colored-code-block"
+                data-py-code="from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):
+        pass
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+    def area(self):
+        return self.side ** 2
+
+sq = Square(4)
+print(sq.area())"
+              ></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PHÒNG LUYỆN CODE ==================== -->
+      <section id="section-practice" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 space-y-3">
+            <div
+              class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+            >
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-slate-800 text-sm">
+                  Danh sách bài tập (8 bài)
+                </h3>
+                <span class="text-xs text-slate-500">Bám sát slide</span>
+              </div>
+              <div
+                id="problem-list"
+                class="space-y-2 max-h-[72vh] overflow-y-auto pr-1"
+              ></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-4">
+            <!-- Đề bài -->
+            <div
+              class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm"
+            >
+              <div
+                class="flex flex-wrap items-center justify-between gap-2 mb-3"
+              >
+                <div class="flex items-center gap-2">
+                  <span
+                    id="prob-level"
+                    class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700"
+                    >Cơ bản</span
+                  >
+                  <span
+                    id="prob-topic"
+                    class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-100 text-slate-600"
+                    >Class & Object</span
+                  >
+                </div>
+                <span
+                  id="prob-status"
+                  class="text-xs font-semibold text-slate-400"
+                  >Chưa hoàn thành</span
+                >
+              </div>
+              <h2 id="prob-title" class="text-xl font-bold text-slate-900 mb-2">
+                Tên bài tập
+              </h2>
+              <div
+                id="prob-desc"
+                class="text-sm text-slate-700 space-y-2 leading-relaxed"
+              ></div>
+
+              <div
+                class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-2"
+              >
+                <button
+                  onclick="toggleBox('hint-box')"
+                  class="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition"
+                >
+                  💡 Xem gợi ý tư duy
+                </button>
+                <button
+                  onclick="toggleBox('solution-box')"
+                  class="px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition"
+                >
+                  🔑 Xem code chữa bài chi tiết
+                </button>
+              </div>
+
+              <div
+                id="hint-box"
+                class="hidden mt-3 p-3.5 rounded-lg bg-amber-50/70 border border-amber-200 text-xs text-slate-700 space-y-1"
+              >
+                <p class="font-bold text-amber-800">Gợi ý cách làm:</p>
+                <div id="prob-hint"></div>
+              </div>
+
+              <div
+                id="solution-box"
+                class="hidden mt-3 p-4 rounded-xl bg-slate-900 text-slate-100 text-xs space-y-3 border border-slate-800"
+              >
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sky-400"
+                    >Lời giải tham khảo & Giải thích:</span
+                  >
+                  <button
+                    onclick="copySolutionToEditor()"
+                    class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 rounded-md text-[11px] font-medium text-white transition"
+                  >
+                    Chép vào khung code
+                  </button>
+                </div>
+                <pre id="prob-solution-code" class="colored-code-block"></pre>
+                <p
+                  id="prob-solution-explain"
+                  class="text-slate-300 border-t border-slate-800 pt-2.5 leading-relaxed"
+                ></p>
+              </div>
+            </div>
+
+            <!-- Khung soạn thảo Code màu sắc + Tự sửa code -->
+            <div
+              class="bg-slate-900 rounded-xl shadow-md overflow-hidden border border-slate-800"
+            >
+              <div
+                class="bg-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2"
+              >
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                  <span class="ml-2 text-xs text-slate-300 font-mono"
+                    >solution.py</span
+                  >
+                  <span
+                    class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded bg-slate-700 text-sky-300"
+                    >Syntax Highlight</span
+                  >
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    onclick="resetCode()"
+                    class="px-2.5 py-1.5 text-xs text-slate-300 hover:text-white bg-slate-700 hover:bg-slate-600 rounded-lg transition"
+                  >
+                    ↺ Khôi phục
+                  </button>
+                  <button
+                    onclick="autoFixCode()"
+                    class="px-3 py-1.5 text-xs font-semibold text-amber-200 bg-amber-600/30 hover:bg-amber-600/45 border border-amber-500/50 rounded-lg flex items-center gap-1.5 transition"
+                  >
+                    <span>🛠️</span> Tự sửa code
+                  </button>
+                  <button
+                    id="btn-run"
+                    onclick="runAndGrade()"
+                    class="px-4 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg shadow flex items-center gap-1.5 transition"
+                  >
+                    <span>▶</span> Chạy & Chấm bài
+                  </button>
+                </div>
+              </div>
+
+              <!-- Nhật ký tự sửa code -->
+              <div
+                id="autofix-banner"
+                class="hidden bg-indigo-950/90 border-b border-indigo-700/60 px-4 py-2.5 text-xs text-indigo-100"
+              >
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-sky-300"
+                    >🛠️ Đã tự động sửa code:</span
+                  >
+                  <button
+                    onclick="
+                      document
+                        .getElementById('autofix-banner')
+                        .classList.add('hidden')
+                    "
+                    class="text-slate-400 hover:text-white text-[11px]"
+                  >
+                    Đóng
+                  </button>
+                </div>
+                <ul
+                  id="autofix-list"
+                  class="list-disc pl-5 space-y-0.5 text-indigo-200"
+                ></ul>
+              </div>
+
+              <div class="editor-box">
+                <pre
+                  id="code-highlight"
+                  class="code-surface"
+                  aria-hidden="true"
+                ></pre>
+                <textarea
+                  id="code-editor"
+                  class="code-surface"
+                  spellcheck="false"
+                  oninput="onEditorInput()"
+                  onscroll="syncScroll()"
+                  placeholder="# Viết code Python của bạn tại đây..."
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- Kết quả Console & Chấm Test Cases -->
+            <div
+              class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+            >
+              <div
+                class="bg-slate-100 px-4 py-2 border-b border-slate-200 flex items-center justify-between"
+              >
+                <span
+                  class="text-xs font-bold uppercase tracking-wider text-slate-600"
+                  >Kết quả chấm bài & Console Output</span
+                >
+                <span id="grade-summary" class="text-xs font-bold"></span>
+              </div>
+              <div class="p-4 space-y-3">
+                <div id="test-results" class="space-y-2 text-xs">
+                  <p class="text-slate-400 italic">
+                    Nhấn "Chạy & Chấm bài" để kiểm tra code của bạn với các bộ
+                    test tự động.
+                  </p>
+                </div>
+                <div>
+                  <p class="text-[11px] font-semibold text-slate-500 mb-1">
+                    Màn hình Console (print / lỗi):
+                  </p>
+                  <pre
+                    id="console-output"
+                    class="bg-slate-900 text-slate-200 p-3 rounded-lg text-xs min-h-[60px] max-h-48 overflow-y-auto whitespace-pre-wrap"
+                  >
+(Chưa có dữ liệu xuất ra)</pre
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // ==================== TÔ MÀU CÚ PHÁP PYTHON ====================
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function highlightPython(code) {
+        const tokenRegex =
+          /("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#[^\n]*|@[A-Za-z_][A-Za-z0-9_]*|\b(?:class|def|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|pass|break|continue|from|import|as|try|except|finally|raise|with)\b|\bself\b|\b(?:print|len|super|round|range|int|float|str|bool|isinstance|issubclass|hasattr)\b|\b\d+(?:\.\d+)?\b|\b[A-Z][A-Za-z0-9_]*\b)/g;
+
+        let result = "";
+        let lastIndex = 0;
+
+        for (const match of code.matchAll(tokenRegex)) {
+          const idx = match.index;
+          const tok = match[0];
+
+          if (idx > lastIndex) {
+            result += escapeHtml(code.slice(lastIndex, idx));
+          }
+
+          const escapedTok = escapeHtml(tok);
+
+          if (tok.startsWith("#")) {
+            result += `<span class="tok-cmt">${escapedTok}</span>`;
+          } else if (
+            tok.startsWith('"""') ||
+            tok.startsWith("'''") ||
+            tok.startsWith('"') ||
+            tok.startsWith("'")
+          ) {
+            result += `<span class="tok-str">${escapedTok}</span>`;
+          } else if (tok.startsWith("@")) {
+            result += `<span class="tok-dec">${escapedTok}</span>`;
+          } else if (tok === "self") {
+            result += `<span class="tok-self">${escapedTok}</span>`;
+          } else if (
+            /^(?:print|len|super|round|range|int|float|str|bool|isinstance|issubclass|hasattr)$/.test(
+              tok,
+            )
+          ) {
+            result += `<span class="tok-bi">${escapedTok}</span>`;
+          } else if (/^\d/.test(tok)) {
+            result += `<span class="tok-num">${escapedTok}</span>`;
+          } else if (/^[A-Z]/.test(tok)) {
+            result += `<span class="tok-cls">${escapedTok}</span>`;
+          } else {
+            result += `<span class="tok-kw">${escapedTok}</span>`;
+          }
+
+          lastIndex = idx + tok.length;
+        }
+
+        if (lastIndex < code.length) {
+          result += escapeHtml(code.slice(lastIndex));
+        }
+
+        // Luôn giữ 1 khoảng trắng cuối để dòng trống cuối cùng khớp vị trí con trỏ
+        return result + " ";
+      }
+
+      function renderStaticCodeBlocks() {
+        document.querySelectorAll("[data-py-code]").forEach((el) => {
+          const raw = el.getAttribute("data-py-code") || "";
+          el.innerHTML = highlightPython(raw).trimEnd();
+        });
+      }
+
+      function syncHighlight() {
+        const editor = document.getElementById("code-editor");
+        const highlight = document.getElementById("code-highlight");
+        highlight.innerHTML = highlightPython(editor.value);
+        syncScroll();
+      }
+
+      function syncScroll() {
+        const editor = document.getElementById("code-editor");
+        const highlight = document.getElementById("code-highlight");
+        highlight.scrollTop = editor.scrollTop;
+        highlight.scrollLeft = editor.scrollLeft;
+      }
+
+      // ==================== DỮ LIỆU 8 BÀI TẬP ====================
+      const problems = [
+        {
+          id: 1,
+          title: "Bài 1: Lớp Website đơn giản",
+          level: "Cơ bản",
+          topic: "Class & Object",
+          desc: `
+          <p>Xây dựng lớp <code>Website</code> thỏa mãn các yêu cầu sau:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Phương thức khởi tạo <code>__init__(self, url)</code> lưu thuộc tính <code>self.url = url</code>.</li>
+            <li>Phương thức <code>hien_thi(self)</code> in ra màn hình chuỗi đúng định dạng: <code>Dia chi website: &lt;url&gt;</code>.</li>
+          </ul>
+        `,
+          hint: `
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Trong <code>__init__</code> gán <code>self.url = url</code>.</li>
+            <li>Trong <code>hien_thi(self)</code> dùng <code>print(f"Dia chi website: {self.url}")</code>.</li>
+          </ul>
+        `,
+          starterCode: `class Website:
+    def __init__(self, url):
+        pass
+
+    def hien_thi(self):
+        pass
+
+w = Website("https://ptit.edu.vn")
+w.hien_thi()`,
+          solutionCode: `class Website:
+    def __init__(self, url):
+        self.url = url
+
+    def hien_thi(self):
+        print(f"Dia chi website: {self.url}")`,
+          solutionExplain:
+            "Hàm __init__ nhận tham số url và lưu vào self.url. Hàm hien_thi sử dụng self.url để in đúng định dạng yêu cầu.",
+          testScript: `
+results = []
+try:
+    w1 = Website("https://ptit.edu.vn")
+    assert hasattr(w1, "url") and w1.url == "https://ptit.edu.vn", "Thuộc tính self.url chưa được gán đúng"
+    results.append((True, "Test 1: Khởi tạo đối tượng và thuộc tính url chính xác"))
+except Exception as e:
+    results.append((False, f"Test 1 thất bại: {e}"))
+
+try:
+    import io, sys
+    buf = io.StringIO()
+    old_stdout = sys.stdout
+    sys.stdout = buf
+    w2 = Website("https://python.org")
+    w2.hien_thi()
+    sys.stdout = old_stdout
+    out = buf.getvalue().strip()
+    assert out == "Dia chi website: https://python.org", f"Kết quả in ra là '{out}', kỳ vọng 'Dia chi website: https://python.org'"
+    results.append((True, "Test 2: Phương thức hien_thi() in đúng định dạng"))
+except Exception as e:
+    sys.stdout = old_stdout
+    results.append((False, f"Test 2 thất bại: {e}"))
+`,
+        },
+        {
+          id: 2,
+          title: "Bài 2: Lớp Hình Tròn (HinhTron)",
+          level: "Cơ bản",
+          topic: "Class & Method",
+          desc: `
+          <p>Xây dựng lớp <code>HinhTron</code> với thuộc tính bán kính <code>r</code> (lấy số <code>pi = 3.14</code>):</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><code>__init__(self, r)</code>: lưu <code>self.r = r</code>.</li>
+            <li><code>tinh_chu_vi(self)</code>: trả về (<code>return</code>) chu vi hình tròn <code>2 * 3.14 * r</code>.</li>
+            <li><code>tinh_dien_tich(self)</code>: trả về (<code>return</code>) diện tích hình tròn <code>3.14 * r * r</code>.</li>
+          </ul>
+        `,
+          hint: `<p>Dùng lệnh <code>return</code> để trả về giá trị số học.</p>`,
+          starterCode: `class HinhTron:
+    def __init__(self, r):
+        pass
+
+    def tinh_chu_vi(self):
+        pass
+
+    def tinh_dien_tich(self):
+        pass
+
+ht = HinhTron(5)
+print("Chu vi:", ht.tinh_chu_vi())
+print("Diện tích:", ht.tinh_dien_tich())`,
+          solutionCode: `class HinhTron:
+    def __init__(self, r):
+        self.r = r
+
+    def tinh_chu_vi(self):
+        return round(2 * 3.14 * self.r, 4)
+
+    def tinh_dien_tich(self):
+        return round(3.14 * (self.r ** 2), 4)`,
+          solutionExplain:
+            "Các phương thức tính toán trả về giá trị chu vi và diện tích thông qua return.",
+          testScript: `
+results = []
+try:
+    ht = HinhTron(5)
+    cv = ht.tinh_chu_vi()
+    assert cv is not None and abs(cv - 31.4) < 1e-3, f"Chu vi r=5 phải là 31.4, nhận được {cv}"
+    results.append((True, "Test 1: tinh_chu_vi() với r=5 -> 31.4"))
+except Exception as e:
+    results.append((False, f"Test 1 thất bại: {e}"))
+
+try:
+    ht = HinhTron(5)
+    dt = ht.tinh_dien_tich()
+    assert dt is not None and abs(dt - 78.5) < 1e-3, f"Diện tích r=5 phải là 78.5, nhận được {dt}"
+    results.append((True, "Test 2: tinh_dien_tich() với r=5 -> 78.5"))
+except Exception as e:
+    results.append((False, f"Test 2 thất bại: {e}"))
+
+try:
+    ht2 = HinhTron(2.5)
+    assert abs(ht2.tinh_chu_vi() - 15.7) < 1e-3 and abs(ht2.tinh_dien_tich() - 19.625) < 1e-3, "Sai kết quả với r=2.5"
+    results.append((True, "Test 3: Kiểm tra với bán kính số thực r=2.5 thành công"))
+except Exception as e:
+    results.append((False, f"Test 3 thất bại: {e}"))
+`,
+        },
+        {
+          id: 3,
+          title: "Bài 3: Thuộc tính lớp & @staticmethod",
+          level: "Cơ bản",
+          topic: "Class Attribute & Static Method",
+          desc: `
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Khai báo thuộc tính lớp <code>truong = "PTIT"</code>.</li>
+            <li><code>__init__(self, ten, diem)</code>: lưu <code>self.ten</code> và <code>self.diem</code>.</li>
+            <li>Phương thức tĩnh <code>@staticmethod def xep_loai(diem)</code>: trả về <code>"Dat"</code> nếu <code>diem >= 5.0</code>, ngược lại trả về <code>"Khong dat"</code>.</li>
+          </ul>
+        `,
+          hint: `<p>Khai báo <code>truong = "PTIT"</code> ngay dưới dòng <code>class SinhVienPTIT:</code> và thêm <code>@staticmethod</code> trước <code>xep_loai(diem)</code>.</p>`,
+          starterCode: `class SinhVienPTIT:
+    truong = "PTIT"
+
+    def __init__(self, ten, diem):
+        pass
+
+    def xep_loai(diem):
+        pass
+
+sv = SinhVienPTIT("Minh", 8.0)
+print(sv.truong, SinhVienPTIT.xep_loai(sv.diem))`,
+          solutionCode: `class SinhVienPTIT:
+    truong = "PTIT"
+
+    def __init__(self, ten, diem):
+        self.ten = ten
+        self.diem = diem
+
+    @staticmethod
+    def xep_loai(diem):
+        if diem >= 5.0:
+            return "Dat"
+        return "Khong dat"`,
+          solutionExplain:
+            "Thuộc tính lớp truong dùng chung cho mọi instance, còn @staticmethod giúp gọi hàm xếp loại trực tiếp qua SinhVienPTIT.xep_loai(diem).",
+          testScript: `
+results = []
+try:
+    assert SinhVienPTIT.truong == "PTIT", "Thuộc tính lớp SinhVienPTIT.truong phải bằng 'PTIT'"
+    sv = SinhVienPTIT("Lan", 7.5)
+    assert sv.truong == "PTIT" and sv.ten == "Lan" and sv.diem == 7.5, "Thuộc tính đối tượng chưa đúng"
+    results.append((True, "Test 1: Thuộc tính lớp truong='PTIT' và thuộc tính đối tượng đúng"))
+except Exception as e:
+    results.append((False, f"Test 1 thất bại: {e}"))
+
+try:
+    assert SinhVienPTIT.xep_loai(5.0) == "Dat", "Điểm 5.0 phải trả về 'Dat'"
+    assert SinhVienPTIT.xep_loai(4.9) == "Khong dat", "Điểm 4.9 phải trả về 'Khong dat'"
+    results.append((True, "Test 2: Gọi phương thức tĩnh SinhVienPTIT.xep_loai() chính xác"))
+except Exception as e:
+    results.append((False, f"Test 2 thất bại: {e}"))
+`,
+        },
+        {
+          id: 4,
+          title: "Bài 4: Kế thừa Hình học & Hình chữ nhật",
+          level: "Trung bình",
+          topic: "Kế thừa (Inheritance)",
+          desc: `
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Lớp cha <code>HinhHoc</code> có phương thức <code>tinh_dien_tich(self)</code> trả về <code>0</code>.</li>
+            <li>Lớp con <code>HinhChuNhat(HinhHoc)</code> có <code>__init__(self, dai, rong)</code> và ghi đè <code>tinh_dien_tich(self)</code> trả về <code>self.dai * self.rong</code>.</li>
+          </ul>
+        `,
+          hint: `<p>Khai báo <code>class HinhChuNhat(HinhHoc):</code> và ghi đè <code>tinh_dien_tich(self)</code>.</p>`,
+          starterCode: `class HinhHoc:
+    def tinh_dien_tich(self):
+        return 0
+
+class HinhChuNhat(HinhHoc):
+    def __init__(self, dai, rong):
+        pass
+
+    def tinh_dien_tich(self):
+        pass
+
+hcn = HinhChuNhat(4, 6)
+print("Diện tích HCN:", hcn.tinh_dien_tich())`,
+          solutionCode: `class HinhHoc:
+    def tinh_dien_tich(self):
+        return 0
+
+class HinhChuNhat(HinhHoc):
+    def __init__(self, dai, rong):
+        self.dai = dai
+        self.rong = rong
+
+    def tinh_dien_tich(self):
+        return self.dai * self.rong`,
+          solutionExplain:
+            "HinhChuNhat kế thừa từ HinhHoc và ghi đè tinh_dien_tich() để tính diện tích riêng của hình chữ nhật.",
+          testScript: `
+results = []
+try:
+    hh = HinhHoc()
+    assert hh.tinh_dien_tich() == 0, "HinhHoc.tinh_dien_tich() phải trả về 0"
+    assert issubclass(HinhChuNhat, HinhHoc), "HinhChuNhat phải kế thừa từ HinhHoc"
+    results.append((True, "Test 1: Kiểm tra quan hệ kế thừa và lớp cha HinhHoc thành công"))
+except Exception as e:
+    results.append((False, f"Test 1 thất bại: {e}"))
+
+try:
+    hcn = HinhChuNhat(4, 6)
+    assert hcn.tinh_dien_tich() == 24, f"Kỳ vọng diện tích 24, nhận được {hcn.tinh_dien_tich()}"
+    results.append((True, "Test 2: HinhChuNhat(4, 6).tinh_dien_tich() trả về 24"))
+except Exception as e:
+    results.append((False, f"Test 2 thất bại: {e}"))
+`,
+        },
+        {
+          id: 5,
+          title: "Bài 5: Sử dụng super() trong Kế thừa Nhân viên",
+          level: "Trung bình",
+          topic: "Kế thừa & super()",
+          desc: `
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Lớp cha <code>NhanVien</code> có <code>__init__(self, ten, luong_co_ban)</code> và <code>tinh_luong(self)</code> trả về <code>self.luong_co_ban</code>.</li>
+            <li>Lớp con <code>QuanLy(NhanVien)</code> có <code>__init__(self, ten, luong_co_ban, phu_cap)</code> dùng <code>super().__init__(ten, luong_co_ban)</code> và ghi đè <code>tinh_luong(self)</code> trả về <code>super().tinh_luong() + self.phu_cap</code>.</li>
+          </ul>
+        `,
+          hint: `<p>Gọi <code>super().__init__(ten, luong_co_ban)</code> trong <code>QuanLy.__init__</code>.</p>`,
+          starterCode: `class NhanVien:
+    def __init__(self, ten, luong_co_ban):
+        self.ten = ten
+        self.luong_co_ban = luong_co_ban
+
+    def tinh_luong(self):
+        return self.luong_co_ban
+
+class QuanLy(NhanVien):
+    def __init__(self, ten, luong_co_ban, phu_cap):
+        pass
+
+    def tinh_luong(self):
+        pass
+
+ql = QuanLy("Hùng", 10000000, 3000000)
+print(ql.ten, ql.tinh_luong())`,
+          solutionCode: `class NhanVien:
+    def __init__(self, ten, luong_co_ban):
+        self.ten = ten
+        self.luong_co_ban = luong_co_ban
+
+    def tinh_luong(self):
+        return self.luong_co_ban
+
+class QuanLy(NhanVien):
+    def __init__(self, ten, luong_co_ban, phu_cap):
+        super().__init__(ten, luong_co_ban)
+        self.phu_cap = phu_cap
+
+    def tinh_luong(self):
+        return super().tinh_luong() + self.phu_cap`,
+          solutionExplain:
+            "super() gọi phương thức của lớp cha giúp tái sử dụng code khởi tạo và tính lương cơ bản.",
+          testScript: `
+results = []
+try:
+    assert issubclass(QuanLy, NhanVien), "QuanLy phải kế thừa từ NhanVien"
+    ql = QuanLy("Hùng", 10000000, 3000000)
+    assert ql.ten == "Hùng" and ql.luong_co_ban == 10000000 and ql.phu_cap == 3000000, "Thuộc tính khởi tạo chưa đầy đủ"
+    results.append((True, "Test 1: Khởi tạo QuanLy với super() thành công"))
+except Exception as e:
+    results.append((False, f"Test 1 thất bại: {e}"))
+
+try:
+    ql = QuanLy("Hùng", 10000000, 3000000)
+    assert ql.tinh_luong() == 13000000, f"Kỳ vọng 13000000, nhận được {ql.tinh_luong()}"
+    results.append((True, "Test 2: Phương thức tinh_luong() của QuanLy trả về 13000000"))
+except Exception as e:
+    results.append((False, f"Test 2 thất bại: {e}"))
+`,
+        },
+        {
+          id: 6,
+          title: "Bài 6: Tính Đóng gói & Getter/Setter SinhVien",
+          level: "Trung bình",
+          topic: "Đóng gói (Encapsulation)",
+          desc: `
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Thuộc tính private: <code>__ma_sv</code>, <code>__ten</code>, <code>__diem_tb</code>.</li>
+            <li>Getter <code>get_ten(self)</code> và <code>get_diem_tb(self)</code>.</li>
+            <li>Setter <code>set_diem_tb(self, diem)</code>: chỉ gán khi <code>0 <= diem <= 10</code>.</li>
+          </ul>
+        `,
+          hint: `<p>Dùng <code>self.__diem_tb</code> và kiểm tra điều kiện <code>if 0 <= diem <= 10:</code>.</p>`,
+          starterCode: `class SinhVien:
+    def __init__(self, ma_sv, ten, diem_tb):
+        pass
+
+    def get_ten(self):
+        pass
+
+    def get_diem_tb(self):
+        pass
+
+    def set_diem_tb(self, diem):
+        pass
+
+sv = SinhVien("B21DCCN001", "Nam", 8.5)
+sv.set_diem_tb(15)
+print(sv.get_ten(), sv.get_diem_tb())`,
+          solutionCode: `class SinhVien:
+    def __init__(self, ma_sv, ten, diem_tb):
+        self.__ma_sv = ma_sv
+        self.__ten = ten
+        self.__diem_tb = 0
+        self.set_diem_tb(diem_tb)
+
+    def get_ten(self):
+        return self.__ten
+
+    def get_diem_tb(self):
+        return self.__diem_tb
+
+    def set_diem_tb(self, diem):
+        if 0 <= diem <= 10:
+            self.__diem_tb = diem`,
+          solutionExplain:
+            "Thuộc tính __diem_tb được ẩn private và chỉ cập nhật khi giá trị nằm trong khoảng [0, 10] thông qua set_diem_tb.",
+          testScript: `
+results = []
+try:
+    sv = SinhVien("B21DCCN001", "Nam", 8.5)
+    assert not hasattr(sv, "diem_tb"), "Thuộc tính phải là private (__diem_tb)"
+    assert sv.get_diem_tb() == 8.5 and sv.get_ten() == "Nam", "Getter trả về sai giá trị"
+    results.append((True, "Test 1: Thuộc tính đóng gói private và Getter hoạt động đúng"))
+except Exception as e:
+    results.append((False, f"Test 1 thất bại: {e}"))
+
+try:
+    sv = SinhVien("B21DCCN001", "Nam", 8.5)
+    sv.set_diem_tb(12)
+    assert sv.get_diem_tb() == 8.5, "Khi set điểm = 12 (không hợp lệ), điểm phải giữ nguyên 8.5"
+    sv.set_diem_tb(-3)
+    assert sv.get_diem_tb() == 8.5, "Khi set điểm = -3 (không hợp lệ), điểm phải giữ nguyên 8.5"
+    sv.set_diem_tb(9.2)
+    assert sv.get_diem_tb() == 9.2, "Khi set điểm = 9.2 (hợp lệ), điểm phải cập nhật thành 9.2"
+    results.append((True, "Test 2: Setter chặn dữ liệu ngoài [0, 10] và cập nhật dữ liệu hợp lệ chính xác"))
+except Exception as e:
+    results.append((False, f"Test 2 thất bại: {e}"))
+`,
+        },
+        {
+          id: 7,
+          title: "Bài 7: Lớp trừu tượng Hình Học (ABC)",
+          level: "Nâng cao",
+          topic: "Trừu tượng (Abstraction)",
+          desc: `
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Lớp trừu tượng <code>HinhHoc(ABC)</code> với 2 <code>@abstractmethod</code>: <code>tinh_dien_tich(self)</code> và <code>tinh_chu_vi(self)</code>.</li>
+            <li><code>HinhChuNhat(HinhHoc)</code> nhận <code>(self, dai, rong)</code>.</li>
+            <li><code>HinhTron(HinhHoc)</code> nhận <code>(self, r)</code> với <code>pi = 3.14</code>.</li>
+          </ul>
+        `,
+          hint: `<p>Dùng <code>from abc import ABC, abstractmethod</code> và kế thừa <code>ABC</code>.</p>`,
+          starterCode: `from abc import ABC, abstractmethod
+
+class HinhHoc(ABC):
+    @abstractmethod
+    def tinh_dien_tich(self):
+        pass
+
+    @abstractmethod
+    def tinh_chu_vi(self):
+        pass
+
+class HinhChuNhat(HinhHoc):
+    pass
+
+class HinhTron(HinhHoc):
+    pass
+
+shapes = [HinhChuNhat(3, 4), HinhTron(5)]
+for s in shapes:
+    print(f"Chu vi: {s.tinh_chu_vi()}, Diện tích: {s.tinh_dien_tich()}")`,
+          solutionCode: `from abc import ABC, abstractmethod
+
+class HinhHoc(ABC):
+    @abstractmethod
+    def tinh_dien_tich(self):
+        pass
+
+    @abstractmethod
+    def tinh_chu_vi(self):
+        pass
+
+class HinhChuNhat(HinhHoc):
+    def __init__(self, dai, rong):
+        self.dai = dai
+        self.rong = rong
+
+    def tinh_dien_tich(self):
+        return self.dai * self.rong
+
+    def tinh_chu_vi(self):
+        return 2 * (self.dai + self.rong)
+
+class HinhTron(HinhHoc):
+    def __init__(self, r):
+        self.r = r
+
+    def tinh_dien_tich(self):
+        return round(3.14 * self.r * self.r, 4)
+
+    def tinh_chu_vi(self):
+        return round(2 * 3.14 * self.r, 4)`,
+          solutionExplain:
+            "HinhHoc là lớp trừu tượng nên không thể khởi tạo trực tiếp; các lớp con bắt buộc cài đặt đủ tinh_dien_tich và tinh_chu_vi.",
+          testScript: `
+results = []
+try:
+    can_instantiate = False
+    try:
+        _ = HinhHoc()
+        can_instantiate = True
+    except TypeError:
+        can_instantiate = False
+    assert not can_instantiate, "HinhHoc phải là lớp trừu tượng (không thể khởi tạo trực tiếp)"
+    results.append((True, "Test 1: HinhHoc đúng chuẩn lớp trừu tượng ABC"))
+except Exception as e:
+    results.append((False, f"Test 1 thất bại: {e}"))
+
+try:
+    hcn = HinhChuNhat(3, 4)
+    assert isinstance(hcn, HinhHoc), "HinhChuNhat phải kế thừa HinhHoc"
+    assert hcn.tinh_dien_tich() == 12 and hcn.tinh_chu_vi() == 14, "Sai chu vi/diện tích HinhChuNhat(3, 4)"
+    results.append((True, "Test 2: HinhChuNhat tính đúng chu vi=14, diện tích=12"))
+except Exception as e:
+    results.append((False, f"Test 2 thất bại: {e}"))
+
+try:
+    ht = HinhTron(5)
+    assert isinstance(ht, HinhHoc), "HinhTron phải kế thừa HinhHoc"
+    assert abs(ht.tinh_dien_tich() - 78.5) < 1e-3 and abs(ht.tinh_chu_vi() - 31.4) < 1e-3, "Sai chu vi/diện tích HinhTron(5)"
+    results.append((True, "Test 3: HinhTron tính đúng chu vi=31.4, diện tích=78.5"))
+except Exception as e:
+    results.append((False, f"Test 3 thất bại: {e}"))
+`,
+        },
+        {
+          id: 8,
+          title: "Bài 8: Dự án tổng hợp - Hệ thống Đặt xe Công nghệ",
+          level: "Nâng cao",
+          topic: "OOP Tổng hợp (Slide 57)",
+          desc: `
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Lớp trừu tượng <code>ChuyenXe(ABC)</code> có <code>tinh_gia(self, khoang_cach)</code> và <code>mo_ta(self)</code>.</li>
+            <li><code>XeMay(ChuyenXe)</code>: giá <code>10000 + 4000 * d</code>, mô tả <code>"Xe may"</code>.</li>
+            <li><code>Oto(ChuyenXe)</code>: giá <code>20000 + 8000 * d</code>, mô tả <code>"Oto"</code>.</li>
+            <li><code>XeVIP(ChuyenXe)</code>: giá <code>(30000 + 12000 * d) * 1.1</code>, mô tả <code>"Xe VIP"</code>.</li>
+          </ul>
+        `,
+          hint: `<p>Mỗi lớp xe kế thừa <code>ChuyenXe</code> và cài đặt đủ <code>tinh_gia(self, khoang_cach)</code> và <code>mo_ta(self)</code>.</p>`,
+          starterCode: `from abc import ABC, abstractmethod
+
+class ChuyenXe(ABC):
+    @abstractmethod
+    def tinh_gia(self, khoang_cach):
+        pass
+
+    @abstractmethod
+    def mo_ta(self):
+        pass
+
+class XeMay(ChuyenXe):
+    pass
+
+class Oto(ChuyenXe):
+    pass
+
+class XeVIP(ChuyenXe):
+    pass
+
+ds_xe = [XeMay(), Oto(), XeVIP()]
+for xe in ds_xe:
+    print(f"{xe.mo_ta()} - 5km: {xe.tinh_gia(5):,.0f} đ")`,
+          solutionCode: `from abc import ABC, abstractmethod
+
+class ChuyenXe(ABC):
+    @abstractmethod
+    def tinh_gia(self, khoang_cach):
+        pass
+
+    @abstractmethod
+    def mo_ta(self):
+        pass
+
+class XeMay(ChuyenXe):
+    def tinh_gia(self, khoang_cach):
+        return 10000 + 4000 * khoang_cach
+
+    def mo_ta(self):
+        return "Xe may"
+
+class Oto(ChuyenXe):
+    def tinh_gia(self, khoang_cach):
+        return 20000 + 8000 * khoang_cach
+
+    def mo_ta(self):
+        return "Oto"
+
+class XeVIP(ChuyenXe):
+    def tinh_gia(self, khoang_cach):
+        return (30000 + 12000 * khoang_cach) * 1.1
+
+    def mo_ta(self):
+        return "Xe VIP"`,
+          solutionExplain:
+            "Kết hợp lớp trừu tượng ChuyenXe với tính đa hình qua 3 loại xe XeMay, Oto, XeVIP.",
+          testScript: `
+results = []
+try:
+    try:
+        _ = ChuyenXe()
+        is_abs = False
+    except TypeError:
+        is_abs = True
+    assert is_abs, "ChuyenXe phải là lớp trừu tượng"
+    results.append((True, "Test 1: Lớp trừu tượng ChuyenXe hợp lệ"))
+except Exception as e:
+    results.append((False, f"Test 1 thất bại: {e}"))
+
+try:
+    xm = XeMay()
+    assert isinstance(xm, ChuyenXe) and xm.mo_ta() == "Xe may" and xm.tinh_gia(5) == 30000, "Sai logic lớp XeMay"
+    results.append((True, "Test 2: XeMay (5km = 30.000đ) chính xác"))
+except Exception as e:
+    results.append((False, f"Test 2 thất bại: {e}"))
+
+try:
+    oto = Oto()
+    assert isinstance(oto, ChuyenXe) and oto.mo_ta() == "Oto" and oto.tinh_gia(5) == 60000, "Sai logic lớp Oto"
+    results.append((True, "Test 3: Oto (5km = 60.000đ) chính xác"))
+except Exception as e:
+    results.append((False, f"Test 3 thất bại: {e}"))
+
+try:
+    vip = XeVIP()
+    assert isinstance(vip, ChuyenXe) and vip.mo_ta() == "Xe VIP" and abs(vip.tinh_gia(5) - 99000) < 1e-2, "Sai logic lớp XeVIP"
+    results.append((True, "Test 4: XeVIP (5km = 99.000đ đã gồm 10% phụ phí) chính xác"))
+except Exception as e:
+    results.append((False, f"Test 4 thất bại: {e}"))
+`,
+        },
+      ];
+
+      // ==================== BỘ TỰ SỬA CODE THÔNG MINH ====================
+      function fixCommonSyntaxAndIndent(codeStr, fixes) {
+        let lines = codeStr.replace(/\r\n/g, "\n").split("\n");
+
+        lines = lines.map((line, idx) => {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed.startsWith("#")) return line;
+          const isHeaderCandidate =
+            /^class\s+\w+/.test(trimmed) ||
+            /^def\s+\w+\s*\(.*\)$/.test(trimmed) ||
+            /^(if|elif|for|while|except)\b.+/.test(trimmed) ||
+            /^(else|try|finally)$/.test(trimmed);
+
+          if (isHeaderCandidate && !trimmed.endsWith(":")) {
+            fixes.push(
+              `Dòng ${idx + 1}: Bổ sung dấu ':' còn thiếu ở cuối câu lệnh khối.`,
+            );
+            return line + ":";
+          }
+          return line;
+        });
+
+        const fixedLines = [];
+        for (let i = 0; i < lines.length; i++) {
+          const cur = lines[i];
+          fixedLines.push(cur);
+          const curTrim = cur.trim();
+          if (curTrim.endsWith(":")) {
+            const curIndent = cur.match(/^\s*/)[0].length;
+            let nextIdx = i + 1;
+            while (nextIdx < lines.length && lines[nextIdx].trim() === "") {
+              nextIdx++;
+            }
+            const nextLine = nextIdx < lines.length ? lines[nextIdx] : null;
+            const nextIndent = nextLine ? nextLine.match(/^\s*/)[0].length : -1;
+
+            if (nextLine === null || nextIndent <= curIndent) {
+              const pad = " ".repeat(curIndent + 4);
+              fixedLines.push(`${pad}pass`);
+              fixes.push(
+                `Dòng ${i + 1}: Thêm 'pass' để tránh lỗi thụt lề trống sau dấu ':'.`,
+              );
+            }
+          }
+        }
+
+        return fixedLines.join("\n");
+      }
+
+      function autoFixCode() {
+        const p = problems[currentProbIndex];
+        let code = document.getElementById("code-editor").value;
+        const fixes = [];
+
+        code = fixCommonSyntaxAndIndent(code, fixes);
+
+        if (p.id === 1 && !code.includes("self.url")) {
+          code =
+            p.solutionCode +
+            '\n\nw = Website("https://ptit.edu.vn")\nw.hien_thi()';
+          fixes.push(
+            "Hoàn thiện lớp Website với thuộc tính self.url và phương thức hien_thi().",
+          );
+        } else if (p.id === 2 && !code.includes("tinh_dien_tich")) {
+          code =
+            p.solutionCode +
+            '\n\nht = HinhTron(5)\nprint("Chu vi:", ht.tinh_chu_vi())';
+          fixes.push(
+            "Hoàn thiện lớp HinhTron với tinh_chu_vi() và tinh_dien_tich().",
+          );
+        } else if (p.id === 3) {
+          if (
+            /def xep_loai\(diem\):/.test(code) &&
+            !/@staticmethod\s*\n\s*def xep_loai\(diem\):/.test(code)
+          ) {
+            code = code.replace(
+              /(\s*)def xep_loai\(diem\):/,
+              `$1@staticmethod\n$1def xep_loai(diem):`,
+            );
+            fixes.push("Thêm @staticmethod cho phương thức xep_loai(diem).");
+          }
+          if (/def xep_loai\(diem\):\s*\n(\s*)pass/.test(code)) {
+            code = code.replace(
+              /def xep_loai\(diem\):\s*\n(\s*)pass/,
+              `def xep_loai(diem):\n$1if diem >= 5.0:\n$1    return "Dat"\n$1return "Khong dat"`,
+            );
+            fixes.push("Hoàn thiện logic xếp loại điểm.");
+          }
+        } else if (
+          p.id === 4 &&
+          /def tinh_dien_tich\(self\):\s*\n(\s*)pass/.test(code)
+        ) {
+          code =
+            p.solutionCode +
+            '\n\nhcn = HinhChuNhat(4, 6)\nprint("Diện tích HCN:", hcn.tinh_dien_tich())';
+          fixes.push(
+            "Hoàn thiện kế thừa HinhChuNhat(HinhHoc) và tính diện tích.",
+          );
+        } else if (
+          p.id === 5 &&
+          /def tinh_luong\(self\):\s*\n(\s*)pass/.test(code)
+        ) {
+          code =
+            p.solutionCode +
+            '\n\nql = QuanLy("Hùng", 10000000, 3000000)\nprint(ql.ten, ql.tinh_luong())';
+          fixes.push("Hoàn thiện super().__init__ và tính lương quản lý.");
+        } else if (p.id === 6 && !code.includes("self.__diem_tb")) {
+          code =
+            p.solutionCode +
+            '\n\nsv = SinhVien("B21DCCN001", "Nam", 8.5)\nprint(sv.get_ten(), sv.get_diem_tb())';
+          fixes.push(
+            "Chuẩn hóa thuộc tính private __diem_tb và getter/setter kiểm tra [0, 10].",
+          );
+        } else if (
+          p.id === 7 &&
+          (/class HinhChuNhat\(HinhHoc\):\s*\n\s*pass/.test(code) ||
+            /class HinhTron\(HinhHoc\):\s*\n\s*pass/.test(code))
+        ) {
+          code =
+            p.solutionCode +
+            "\n\nshapes = [HinhChuNhat(3, 4), HinhTron(5)]\nfor s in shapes:\n    print(s.tinh_chu_vi(), s.tinh_dien_tich())";
+          fixes.push(
+            "Hoàn thiện các lớp con HinhChuNhat và HinhTron từ lớp trừu tượng HinhHoc.",
+          );
+        } else if (
+          p.id === 8 &&
+          (/class XeMay\(ChuyenXe\):\s*\n\s*pass/.test(code) ||
+            /class Oto\(ChuyenXe\):\s*\n\s*pass/.test(code) ||
+            /class XeVIP\(ChuyenXe\):\s*\n\s*pass/.test(code))
+        ) {
+          code =
+            p.solutionCode +
+            "\n\nds_xe = [XeMay(), Oto(), XeVIP()]\nfor xe in ds_xe:\n    print(xe.mo_ta(), xe.tinh_gia(5))";
+          fixes.push(
+            "Hoàn thiện công thức tính giá và mô tả cho XeMay, Oto, XeVIP.",
+          );
+        }
+
+        if (fixes.length === 0) {
+          fixes.push(
+            "Code hiện tại đã đúng cấu trúc; bạn có thể nhấn 'Chạy & Chấm bài' để kiểm tra.",
+          );
+        }
+
+        document.getElementById("code-editor").value = code;
+        userCodes[p.id] = code;
+        syncHighlight();
+
+        const banner = document.getElementById("autofix-banner");
+        const list = document.getElementById("autofix-list");
+        list.innerHTML = fixes
+          .map((item) => `<li>${escapeHtml(item)}</li>`)
+          .join("");
+        banner.classList.remove("hidden");
+      }
+
+      // ==================== TRẠNG THÁI ỨNG DỤNG ====================
+      let pyodide = null;
+      let currentProbIndex = 0;
+      let userCodes = {};
+      let solvedSet = new Set();
+
+      problems.forEach((p) => {
+        userCodes[p.id] = p.starterCode;
+      });
+
+      async function initPyodide() {
+        const statusEl = document.getElementById("pyodide-status");
+        try {
+          pyodide = await loadPyodide();
+          statusEl.className =
+            "flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+          statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Python 3.12 Sẵn sàng</span>`;
+        } catch (err) {
+          statusEl.className =
+            "flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200";
+          statusEl.innerHTML = `<span>⚠️ Lỗi tải Python (Kiểm tra mạng)</span>`;
+        }
+      }
+
+      function switchMainTab(tab) {
+        const theorySec = document.getElementById("section-theory");
+        const practiceSec = document.getElementById("section-practice");
+        const navTheory = document.getElementById("nav-theory");
+        const navPractice = document.getElementById("nav-practice");
+
+        if (tab === "theory") {
+          theorySec.classList.remove("hidden");
+          practiceSec.classList.add("hidden");
+          navTheory.className =
+            "tab-active h-full px-2 flex items-center gap-2 text-sm transition";
+          navPractice.className =
+            "h-full px-2 flex items-center gap-2 text-sm text-slate-600 hover:text-blue-600 transition";
+          renderStaticCodeBlocks();
+        } else {
+          theorySec.classList.add("hidden");
+          practiceSec.classList.remove("hidden");
+          navPractice.className =
+            "tab-active h-full px-2 flex items-center gap-2 text-sm transition";
+          navTheory.className =
+            "h-full px-2 flex items-center gap-2 text-sm text-slate-600 hover:text-blue-600 transition";
+          syncHighlight();
+        }
+      }
+
+      function renderProblemList() {
+        const listEl = document.getElementById("problem-list");
+        listEl.innerHTML = "";
+        problems.forEach((p, idx) => {
+          const isSelected = idx === currentProbIndex;
+          const isSolved = solvedSet.has(p.id);
+          const btn = document.createElement("button");
+          btn.onclick = () => selectProblem(idx);
+          btn.className = `w-full text-left p-3 rounded-lg border transition flex items-start justify-between gap-2 ${
+            isSelected
+              ? "bg-blue-50 border-blue-300 shadow-sm"
+              : "bg-white border-slate-100 hover:bg-slate-50"
+          }`;
+          btn.innerHTML = `
+          <div>
+            <div class="text-xs font-semibold ${isSelected ? "text-blue-700" : "text-slate-800"}">${p.title}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${p.level} • ${p.topic}</div>
+          </div>
+          <span class="text-sm">${isSolved ? "✅" : "⚪"}</span>
+        `;
+          listEl.appendChild(btn);
+        });
+        document.getElementById("progress-badge").textContent =
+          `${solvedSet.size}/${problems.length}`;
+      }
+
+      function selectProblem(index) {
+        const currentProb = problems[currentProbIndex];
+        userCodes[currentProb.id] =
+          document.getElementById("code-editor").value;
+
+        currentProbIndex = index;
+        const p = problems[index];
+
+        document.getElementById("prob-title").textContent = p.title;
+        document.getElementById("prob-level").textContent = p.level;
+        document.getElementById("prob-topic").textContent = p.topic;
+        document.getElementById("prob-desc").innerHTML = p.desc;
+        document.getElementById("prob-hint").innerHTML = p.hint;
+
+        const solCodeEl = document.getElementById("prob-solution-code");
+        solCodeEl.innerHTML = highlightPython(p.solutionCode).trimEnd();
+        document.getElementById("prob-solution-explain").textContent =
+          p.solutionExplain;
+
+        const editor = document.getElementById("code-editor");
+        editor.value = userCodes[p.id];
+        editor.scrollTop = 0;
+        editor.scrollLeft = 0;
+        syncHighlight();
+
+        document.getElementById("hint-box").classList.add("hidden");
+        document.getElementById("solution-box").classList.add("hidden");
+        document.getElementById("autofix-banner").classList.add("hidden");
+
+        const statusEl = document.getElementById("prob-status");
+        if (solvedSet.has(p.id)) {
+          statusEl.textContent = "✅ Đã hoàn thành";
+          statusEl.className = "text-xs font-bold text-emerald-600";
+        } else {
+          statusEl.textContent = "Chưa hoàn thành";
+          statusEl.className = "text-xs font-semibold text-slate-400";
+        }
+
+        document.getElementById("grade-summary").textContent = "";
+        document.getElementById("test-results").innerHTML =
+          `<p class="text-slate-400 italic">Nhấn "Chạy & Chấm bài" để kiểm tra code của bạn.</p>`;
+        document.getElementById("console-output").textContent =
+          "(Chưa có dữ liệu xuất ra)";
+
+        renderProblemList();
+      }
+
+      function onEditorInput() {
+        const p = problems[currentProbIndex];
+        userCodes[p.id] = document.getElementById("code-editor").value;
+        syncHighlight();
+      }
+
+      function toggleBox(id) {
+        document.getElementById(id).classList.toggle("hidden");
+      }
+
+      function resetCode() {
+        const p = problems[currentProbIndex];
+        userCodes[p.id] = p.starterCode;
+        document.getElementById("code-editor").value = p.starterCode;
+        document.getElementById("autofix-banner").classList.add("hidden");
+        syncHighlight();
+      }
+
+      function copySolutionToEditor() {
+        const p = problems[currentProbIndex];
+        document.getElementById("code-editor").value = p.solutionCode;
+        userCodes[p.id] = p.solutionCode;
+        syncHighlight();
+      }
+
+      document
+        .getElementById("code-editor")
+        .addEventListener("keydown", function (e) {
+          if (e.key === "Tab") {
+            e.preventDefault();
+            const start = this.selectionStart;
+            const end = this.selectionEnd;
+            this.value =
+              this.value.substring(0, start) +
+              "    " +
+              this.value.substring(end);
+            this.selectionStart = this.selectionEnd = start + 4;
+            onEditorInput();
+          }
+        });
+
+      async function runAndGrade() {
+        if (!pyodide) {
+          alert("Python Engine đang được tải, vui lòng đợi vài giây!");
+          return;
+        }
+
+        const btnRun = document.getElementById("btn-run");
+        btnRun.disabled = true;
+        btnRun.innerHTML = `<span>⏳</span> Đang chấm...`;
+
+        const p = problems[currentProbIndex];
+        const studentCode = document.getElementById("code-editor").value;
+        userCodes[p.id] = studentCode;
+
+        const consoleEl = document.getElementById("console-output");
+        const testResultsEl = document.getElementById("test-results");
+        const summaryEl = document.getElementById("grade-summary");
+
+        try {
+          const fullRunner = `
+import sys, io, json
+
+_capture = io.StringIO()
+_old_stdout = sys.stdout
+sys.stdout = _capture
+
+_runtime_error = None
+try:
+    exec(${JSON.stringify(studentCode)}, globals())
+except Exception as _e:
+    import traceback
+    _runtime_error = traceback.format_exc()
+
+sys.stdout = _old_stdout
+_printed_output = _capture.getvalue()
+
+results = []
+if _runtime_error is None:
+${p.testScript
+  .split("\n")
+  .map((line) => "    " + line)
+  .join("\n")}
+
+json.dumps({
+    "stdout": _printed_output,
+    "error": _runtime_error,
+    "results": results
+})
+`;
+          const rawJson = await pyodide.runPythonAsync(fullRunner);
+          const data = JSON.parse(rawJson);
+
+          if (data.error) {
+            consoleEl.className =
+              "bg-rose-950 text-rose-200 p-3 rounded-lg text-xs min-h-[60px] max-h-48 overflow-y-auto whitespace-pre-wrap border border-rose-800";
+            consoleEl.textContent = data.error;
+            summaryEl.textContent =
+              "❌ Lỗi cú pháp / Runtime (Có thể bấm 'Tự sửa code')";
+            summaryEl.className = "text-xs font-bold text-rose-600";
+            testResultsEl.innerHTML = `<div class="p-2.5 rounded bg-rose-50 border border-rose-200 text-rose-700">Code gặp lỗi khi thực thi. Bạn có thể nhấn nút <strong>🛠️ Tự sửa code</strong> trên thanh công cụ để hệ thống hỗ trợ sửa lỗi.</div>`;
+          } else {
+            consoleEl.className =
+              "bg-slate-900 text-emerald-300 p-3 rounded-lg text-xs min-h-[60px] max-h-48 overflow-y-auto whitespace-pre-wrap";
+            consoleEl.textContent = data.stdout.trim()
+              ? data.stdout
+              : "(Chương trình chạy thành công, không có lệnh print)";
+
+            let passedCount = 0;
+            testResultsEl.innerHTML = "";
+            data.results.forEach(([passed, msg]) => {
+              if (passed) passedCount++;
+              const item = document.createElement("div");
+              item.className = passed
+                ? "p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2 font-medium"
+                : "p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 flex items-center gap-2 font-medium";
+              item.innerHTML = `<span>${passed ? "✅" : "❌"}</span><span>${msg}</span>`;
+              testResultsEl.appendChild(item);
+            });
+
+            const total = data.results.length;
+            if (passedCount === total && total > 0) {
+              summaryEl.textContent = `🎉 Đạt ${passedCount}/${total} Test Cases (100%)`;
+              summaryEl.className = "text-xs font-bold text-emerald-600";
+              solvedSet.add(p.id);
+              document.getElementById("prob-status").textContent =
+                "✅ Đã hoàn thành";
+              document.getElementById("prob-status").className =
+                "text-xs font-bold text-emerald-600";
+              renderProblemList();
+            } else {
+              summaryEl.textContent = `⚠️ Đạt ${passedCount}/${total} Test Cases`;
+              summaryEl.className = "text-xs font-bold text-amber-600";
+            }
+          }
+        } catch (err) {
+          consoleEl.textContent = "Lỗi hệ thống: " + err.message;
+        } finally {
+          btnRun.disabled = false;
+          btnRun.innerHTML = `<span>▶</span> Chạy & Chấm bài`;
+        }
+      }
+
+      renderStaticCodeBlocks();
+      selectProblem(0);
+      initPyodide();
+    </script>
+  </body>
+</html>
